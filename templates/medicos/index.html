@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card card-dark shadow-sm">
+            <div class="card-header py-3">
+                <h3 class="card-title font-weight-bold">
+                    <i class="fas fa-user-plus mr-2"></i>Registrar Especialista
+                </h3>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('medico.crear_medico') }}" method="POST">
+                    <div class="form-group">
+                        <label class="font-weight-bold text-muted">Nombre Completo</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Ej. Dr. Carlos Mendoza" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold text-muted">Especialidad Médica</label>
+                        <input type="text" name="especialidad" class="form-control" placeholder="Ej. Cardiología" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold text-muted">Teléfono</label>
+                        <input type="text" name="telefono" class="form-control" placeholder="Ej. 555-0192">
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold text-muted">Correo Electrónico</label>
+                        <input type="email" name="correo" class="form-control" placeholder="Ej. medico@clinica.com">
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block font-weight-bold shadow-sm mt-3">
+                        <i class="fas fa-save mr-1"></i> Guardar Registro
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card card-white shadow-sm border-0">
+            <div class="card-header py-3">
+                <h3 class="card-title font-weight-bold text-secondary">
+                    <i class="fas fa-user-md mr-2 text-success"></i>Cuerpo Médico Activo
+                </h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Folio</th>
+                            <th>Médico</th>
+                            <th>Especialidad</th>
+                            <th>Contacto</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in medicos %}
+                        <tr>
+                            <td><span class="badge badge-light p-2 border">#MED-00{{ m.id_medico }}</span></td>
+                            <td class="font-weight-bold text-dark">{{ m.nombre }}</td>
+                            <td><span class="badge badge-info px-2 py-1 text-xs text-uppercase">{{ m.especialidad }}</span></td>
+                            <td class="text-xs">
+                                <div><i class="fas fa-phone mr-1 text-muted"></i>{{ m.telefono or 'N/R' }}</div>
+                                <div><i class="fas fa-envelope mr-1 text-muted"></i>{{ m.correo or 'N/R' }}</div>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-warning btn-sm font-weight-bold rounded-left" 
+                                            data-toggle="modal" data-target="#editMed{{ m.id_medico }}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <form action="{{ url_for('medico.eliminar_medico', id=m.id_medico) }}" 
+                                          method="POST" onsubmit="return confirm('¿Dar de baja a este especialista del hospital?');" class="d-inline">
+                                        <button type="submit" class="btn btn-danger btn-sm font-weight-bold">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <div class="modal fade" id="editMed{{ m.id_medico }}" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-warning py-3">
+                                        <h5 class="modal-title font-weight-bold text-dark">
+                                            <i class="fas fa-user-edit mr-2"></i>Editar Ficha Médica
+                                        </h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <form action="{{ url_for('medico.editar_medico', id=m.id_medico) }}" method="POST">
+                                        <div class="modal-body text-left">
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Nombre Completo</label>
+                                                <input type="text" name="nombre" class="form-control" value="{{ m.nombre }}" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Especialidad</label>
+                                                <input type="text" name="especialidad" class="form-control" value="{{ m.especialidad }}" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Teléfono</label>
+                                                <input type="text" name="telefono" class="form-control" value="{{ m.telefono }}">
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Correo Electrónico</label>
+                                                <input type="email" name="correo" class="form-control" value="{{ m.correo }}">
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer bg-light py-2">
+                                            <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cerrar</button>
+                                            <button type="submit" class="btn btn-sm btn-success font-weight-bold">
+                                                <i class="fas fa-save mr-1"></i> Guardar Cambios
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-5 font-italic">
+                                No hay personal médico registrado actualmente.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
